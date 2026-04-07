@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyPulse – Live Weather</title>
+  <meta name="description" content="SkyPulse gives you real-time weather data for any location on Earth. Search any city and get temperature, humidity, wind speed, air quality, and more in a beautiful interface." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Animated background blobs -->
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-wrapper">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <span class="logo-icon">🌤</span>
+        <span class="logo-text">SkyPulse</span>
+      </div>
+      <p class="tagline">Real-time weather at your fingertips</p>
+    </header>
+
+    <!-- Search Section -->
+    <section class="search-section" aria-label="Location search">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="text"
+          id="locationInput"
+          placeholder="Search city, zip or landmark..."
+          autocomplete="off"
+          aria-label="Enter location"
+        />
+        <button id="searchBtn" aria-label="Get weather">
+          <span class="btn-text">Search</span>
+          <span class="btn-icon" aria-hidden="true">→</span>
+        </button>
+      </div>
+      <div class="quick-cities" aria-label="Quick city picks">
+        <span class="quick-label">Quick pick:</span>
+        <button class="city-chip" data-city="New York" aria-label="Weather in New York">New York</button>
+        <button class="city-chip" data-city="Tokyo" aria-label="Weather in Tokyo">Tokyo</button>
+        <button class="city-chip" data-city="London" aria-label="Weather in London">London</button>
+        <button class="city-chip" data-city="Mumbai" aria-label="Weather in Mumbai">Mumbai</button>
+        <button class="city-chip" data-city="Paris" aria-label="Weather in Paris">Paris</button>
+      </div>
+    </section>
+
+    <!-- Loading State -->
+    <div class="loader-wrap" id="loaderWrap" aria-live="polite" aria-label="Loading weather data" hidden>
+      <div class="spinner"></div>
+      <p class="loader-text">Fetching weather data…</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-card" id="errorCard" role="alert" hidden>
+      <span class="error-icon">⚠️</span>
+      <p id="errorMessage">Something went wrong. Please try again.</p>
+    </div>
+
+    <!-- Weather Result -->
+    <main class="weather-result" id="weatherResult" hidden aria-live="polite">
+
+      <!-- Hero Card -->
+      <div class="hero-card" id="heroCard">
+        <div class="hero-left">
+          <div class="location-name" id="locationName">London, UK</div>
+          <div class="weather-date" id="weatherDate"></div>
+          <div class="condition-text" id="conditionText">Partly Cloudy</div>
+          <div class="temp-display">
+            <span class="temp-value" id="tempValue">22</span>
+            <div class="temp-unit-toggle">
+              <button class="unit-btn active" id="celsiusBtn" aria-pressed="true">°C</button>
+              <span>/</span>
+              <button class="unit-btn" id="fahrenheitBtn" aria-pressed="false">°F</button>
+            </div>
+          </div>
+          <div class="feels-like" id="feelsLike">Feels like 20°C</div>
+        </div>
+        <div class="hero-right">
+          <img class="weather-icon-large" id="weatherIconLarge" src="" alt="Weather condition icon" />
+          <div class="condition-badge" id="conditionBadge"></div>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid" id="statsGrid">
+
+        <div class="stat-card" id="statHumidity">
+          <div class="stat-icon">💧</div>
+          <div class="stat-info">
+            <div class="stat-label">Humidity</div>
+            <div class="stat-value" id="statHumidityVal">—</div>
+          </div>
+          <div class="stat-bar-wrap">
+            <div class="stat-bar" id="humidityBar"></div>
+          </div>
+        </div>
+
+        <div class="stat-card" id="statWind">
+          <div class="stat-icon">🌬</div>
+          <div class="stat-info">
+            <div class="stat-label">Wind Speed</div>
+            <div class="stat-value" id="statWindVal">—</div>
+          </div>
+          <div class="wind-dir" id="windDir"></div>
+        </div>
+
+        <div class="stat-card" id="statVisibility">
+          <div class="stat-icon">👁</div>
+          <div class="stat-info">
+            <div class="stat-label">Visibility</div>
+            <div class="stat-value" id="statVisibilityVal">—</div>
+          </div>
+        </div>
+
+        <div class="stat-card" id="statPressure">
+          <div class="stat-icon">🧭</div>
+          <div class="stat-info">
+            <div class="stat-label">Pressure</div>
+            <div class="stat-value" id="statPressureVal">—</div>
+          </div>
+        </div>
+
+        <div class="stat-card" id="statUV">
+          <div class="stat-icon">☀️</div>
+          <div class="stat-info">
+            <div class="stat-label">UV Index</div>
+            <div class="stat-value" id="statUVVal">—</div>
+          </div>
+          <div class="uv-badge" id="uvBadge"></div>
+        </div>
+
+        <div class="stat-card" id="statCloud">
+          <div class="stat-icon">☁️</div>
+          <div class="stat-info">
+            <div class="stat-label">Cloud Cover</div>
+            <div class="stat-value" id="statCloudVal">—</div>
+          </div>
+          <div class="stat-bar-wrap">
+            <div class="stat-bar cloud-bar" id="cloudBar"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Air Quality Section -->
+      <div class="aqi-section" id="aqiSection">
+        <h2 class="section-title">Air Quality Index</h2>
+        <div class="aqi-card" id="aqiCard">
+          <div class="aqi-left">
+            <div class="aqi-value" id="aqiValue">—</div>
+            <div class="aqi-label" id="aqiLabel">—</div>
+            <div class="aqi-desc" id="aqiDesc"></div>
+          </div>
+          <div class="aqi-pollutants" id="aqiPollutants">
+            <div class="pollutant"><span>PM2.5</span><strong id="pm25">—</strong></div>
+            <div class="pollutant"><span>PM10</span><strong id="pm10">—</strong></div>
+            <div class="pollutant"><span>CO</span><strong id="co">—</strong></div>
+            <div class="pollutant"><span>NO₂</span><strong id="no2">—</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sun Times -->
+      <div class="sun-section" id="sunSection">
+        <div class="sun-card">
+          <span class="sun-icon">🌅</span>
+          <div>
+            <div class="sun-label">Sunrise</div>
+            <div class="sun-time" id="sunriseTime">—</div>
+          </div>
+        </div>
+        <div class="sun-arc" aria-hidden="true">
+          <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10,90 Q100,10 190,90" fill="none" stroke="rgba(255,200,50,0.35)" stroke-width="2" stroke-dasharray="5,3"/>
+            <circle id="sunArcDot" cx="100" cy="50" r="5" fill="#FFD700"/>
+          </svg>
+        </div>
+        <div class="sun-card">
+          <span class="sun-icon">🌇</span>
+          <div>
+            <div class="sun-label">Sunset</div>
+            <div class="sun-time" id="sunsetTime">—</div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <footer class="app-footer">
+      <p>Powered by <a href="https://www.weatherapi.com" target="_blank" rel="noopener">WeatherAPI.com</a> · Built with ❤️</p>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
